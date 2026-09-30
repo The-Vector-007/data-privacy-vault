@@ -1,0 +1,21 @@
+[project]
+name = "data-privacy-vault"
+version = "0.1.0"
+description = "Minimal FastAPI service"
+readme = "README.md"
+authors = [
+    { name = "Ajay Singh", email = "ajaysinghrr007@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.142.1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.13.1",
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
