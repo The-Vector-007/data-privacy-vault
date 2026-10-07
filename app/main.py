@@ -4,14 +4,15 @@ from contextlib import asynccontextmanager
 # 2. Third-Party Imports
 from cryptography.fernet import Fernet
 from fastapi import Depends, FastAPI, HTTPException, status
+from pyfpe_ff3 import FF3Cipher
 import redis
 
 # 3. Local Application Imports (grouped by module)
 from . import dependencies
 from .config import get_settings
-from .dependencies import get_cipher, get_redis_client
+from .dependencies import get_redis_client, get_fpe_cipher
 from .models import DetokenizationResponse, Request, TokenizationResponse
-from .utils import decrypt, encrypt, generate_random_string, sha256_encryption
+from .utils import decrypt_fpe, encrypt_fpe, generate_random_string, sha256_encryption
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,7 +35,7 @@ vault: dict[str, tuple[dict[str, str], dict[str, str]]] = {}
 @app.post("/tokenize-redis", status_code=status.HTTP_201_CREATED)
 async def tokenize_redis(
     req: Request,
-    cipher: Fernet = Depends(get_cipher),
+    cipher: FF3Cipher = Depends(get_fpe_cipher),
     r: redis.Redis = Depends(get_redis_client)
 ) -> TokenizationResponse:
 
@@ -50,7 +51,7 @@ async def tokenize_redis(
             r.hdel(redis_token_key, old_token)
 
         token = generate_random_string(original_value)
-        encrypted_original = encrypt(original_value, cipher)
+        encrypted_original = encrypt_fpe(original_value, cipher)
         r.hset(redis_token_key, mapping={token : encrypted_original})
         r.hset(redis_original_key, mapping={lookup_key : token})
         ans[k] = token
@@ -60,7 +61,7 @@ async def tokenize_redis(
 @app.post("/detokenize-redis")
 async def detokenize_redis(
     req: Request,
-    cipher: Fernet = Depends(get_cipher),
+    cipher: FF3Cipher = Depends(get_fpe_cipher),
     r: redis.Redis = Depends(get_redis_client)
 ) -> DetokenizationResponse:
 
@@ -76,7 +77,7 @@ async def detokenize_redis(
         if encrypted_value:
             ans[k] = {
                 "found": True,
-                "value": decrypt(encrypted_value, cipher)
+                "value": decrypt_fpe(encrypted_value, cipher)
             }
         else:
             ans[k] = {

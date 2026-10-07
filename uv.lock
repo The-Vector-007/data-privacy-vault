@@ -229,6 +229,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "cryptography" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "pyfpe" },
     { name = "redis" },
 ]
 
@@ -242,6 +243,7 @@ dev = [
 requires-dist = [
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.142.1" },
+    { name = "pyfpe", specifier = ">=0.10.3" },
     { name = "redis", specifier = ">=8.1.0" },
 ]
 
@@ -851,6 +853,22 @@ wheels = [
 ]
 
 [[package]]
+name = "pycryptodome"
+version = "3.10.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/88/7f/740b99ffb8173ba9d20eb890cc05187677df90219649645aca7e44eb8ff4/pycryptodome-3.10.1.tar.gz", hash = "sha256:3e2e3a06580c5f190df843cdb90ea28d61099cf4924334d5297a995de68e4673", size = 3762120, upload-time = "2021-02-09T12:29:18.633Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/c7/afb27683063b669a15c6599fe5ac8678020acf9e9ab6739cb8ef969255fe/pycryptodome-3.10.1-cp35-abi3-macosx_10_9_x86_64.whl", hash = "sha256:31c1df17b3dc5f39600a4057d7db53ac372f492c955b9b75dd439f5d8b460129", size = 1454793, upload-time = "2021-02-09T12:28:16.324Z" },
+    { url = "https://files.pythonhosted.org/packages/27/e9/d3926cbac277c0a46b24b248b2d742ff46851d1726c8adb2e0c26758d5d5/pycryptodome-3.10.1-cp35-abi3-manylinux1_i686.whl", hash = "sha256:a3105a0eb63eacf98c2ecb0eb4aa03f77f40fbac2bdde22020bb8a536b226bb8", size = 2034920, upload-time = "2021-02-09T12:28:20.553Z" },
+    { url = "https://files.pythonhosted.org/packages/af/ef/bedde9b7a1f237b743eb307e6c247369c2ae5ca6a79b61c064698cfd78cd/pycryptodome-3.10.1-cp35-abi3-manylinux1_x86_64.whl", hash = "sha256:a92d5c414e8ee1249e850789052608f582416e82422502dc0ac8c577808a9067", size = 1923195, upload-time = "2021-02-09T12:28:24.509Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/46/fc3cdba27fd2989ce08a874a327c4587922faf258cc4bf3b07a20bfdd6fa/pycryptodome-3.10.1-cp35-abi3-manylinux2010_i686.whl", hash = "sha256:60386d1d4cfaad299803b45a5bc2089696eaf6cdd56f9fc17479a6f89595cfc8", size = 2034922, upload-time = "2021-02-09T12:28:29.497Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/16/9627ab0493894a11c68e46000dbcc82f578c8ff06bc2980dcd016aea9bd3/pycryptodome-3.10.1-cp35-abi3-manylinux2010_x86_64.whl", hash = "sha256:501ab36aae360e31d0ec370cf5ce8ace6cb4112060d099b993bc02b36ac83fb6", size = 1923200, upload-time = "2021-02-09T12:28:33.281Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/e5/f30cf194e17a7b07f58e1944595497e6167e3aae90b545ccca0ce8dad09e/pycryptodome-3.10.1-cp35-abi3-manylinux2014_aarch64.whl", hash = "sha256:fc7489a50323a0df02378bc2fff86eb69d94cc5639914346c736be981c6a02e7", size = 1477864, upload-time = "2021-02-09T12:28:37.01Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/bc/d212f3665ca89437523741662e9219cbd77eb15e70dbc79ce3fab5800ba6/pycryptodome-3.10.1-cp35-abi3-win32.whl", hash = "sha256:9b6f711b25e01931f1c61ce0115245a23cdc8b80bf8539ac0363bdcf27d649b6", size = 1589960, upload-time = "2021-02-09T12:28:40.79Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/0b/bf5bd5a7643af6265205c06027ada49e853f26b3d3a0fd7e3baf19098876/pycryptodome-3.10.1-cp35-abi3-win_amd64.whl", hash = "sha256:7fd519b89585abf57bf47d90166903ec7b43af4fe23c92273ea09e6336af5c07", size = 1604200, upload-time = "2021-02-09T12:28:44.106Z" },
+]
+
+[[package]]
 name = "pydantic"
 version = "2.13.5"
 source = { registry = "https://pypi.org/simple" }
@@ -970,6 +988,17 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/68/ca/31c57507b13119d7d3cfa1576dad2911a4861e3be07b579395f4e9d393f9/pydantic_settings-2.15.0.tar.gz", hash = "sha256:694b793e84f766ba76a90ebdefc01d0a9a045dab0382bee70393da93712ad117", size = 261253, upload-time = "2026-08-07T09:24:57.419Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/30/a4/2bffa9f8e804325a09867f0e9d30795c80ea9f8d62560bd1b6ad6220eb2f/pydantic_settings-2.15.0-py3-none-any.whl", hash = "sha256:0ba092c291c94baceb5eff768aa0d56400a457585bc0175925a5a5510303da42", size = 69413, upload-time = "2026-08-07T09:24:55.839Z" },
+]
+
+[[package]]
+name = "pyfpe"
+version = "0.10.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pycryptodome" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/55/2537dd4eaa725be96d12edabad70e45110bf88a6d8179bee5e530be9674e/pyFPE-0.10.3-py3-none-any.whl", hash = "sha256:510c170242dbb3e87d7da32c143ba4a87820c68ac4c63a9f94465b3874353440", size = 20618, upload-time = "2021-09-19T20:49:07.979Z" },
 ]
 
 [[package]]

@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "cryptography>=50.0.2",
     "fastapi[standard]>=0.142.1",
+    "pyfpe>=0.10.3",
     "redis>=8.1.0",
 ]
 

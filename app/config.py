@@ -3,6 +3,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     encryption_key: str
+    fpe_key: str
+    fpe_tweak: str
     redis_host: str = "localhost"
     redis_port: int = 6379
 

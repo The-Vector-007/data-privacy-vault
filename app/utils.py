@@ -1,4 +1,5 @@
 from cryptography.fernet import Fernet
+from pyfpe_ff3 import FF3Cipher
 import string
 import random
 import hashlib
@@ -17,3 +18,11 @@ def encrypt(data: str, cipher: Fernet) -> str:
 
 def decrypt(data: str, cipher: Fernet) -> str:
     return cipher.decrypt(data.encode()).decode()
+
+def encrypt_fpe(data: str, cipher: FF3Cipher) -> str:
+    # Encrypts data while preserving its format/length
+    return cipher.encrypt(data)
+
+def decrypt_fpe(data: str, cipher: FF3Cipher) -> str:
+    # Decrypts back to the exact original plaintext
+    return cipher.decrypt(data)
