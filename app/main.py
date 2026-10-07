@@ -1,14 +1,94 @@
-from fastapi import FastAPI, status, HTTPException
-from .models import Request, TokenizationResponse, DetokenizationResponse
-from .utils import generate_random_string
+# 1. Standard Library Imports
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="Data Privacy Vault")
+# 2. Third-Party Imports
+from cryptography.fernet import Fernet
+from fastapi import Depends, FastAPI, HTTPException, status
+import redis
+
+# 3. Local Application Imports (grouped by module)
+from . import dependencies
+from .config import get_settings
+from .dependencies import get_cipher, get_redis_client
+from .models import DetokenizationResponse, Request, TokenizationResponse
+from .utils import decrypt, encrypt, generate_random_string, sha256_encryption
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    dependencies.redis_client = redis.Redis(
+        host=settings.redis_host,
+        port=settings.redis_port,
+        decode_responses=True
+    )
+    yield
+
+    if dependencies.redis_client:
+        dependencies.redis_client.close()
+
+app = FastAPI(title="Data Privacy Vault", lifespan=lifespan)
 
 #key - id, value - dict[token_to_original, original_to_token]
 vault: dict[str, tuple[dict[str, str], dict[str, str]]] = {}
 
+@app.post("/tokenize-redis", status_code=status.HTTP_201_CREATED)
+async def tokenize_redis(
+    req: Request,
+    cipher: Fernet = Depends(get_cipher),
+    r: redis.Redis = Depends(get_redis_client)
+) -> TokenizationResponse:
+
+    redis_token_key = f"vault:token:{req.id}"
+    redis_original_key = f"vault:original:{req.id}"
+
+    ans = {}
+
+    for k, original_value in req.data.items():
+        lookup_key = sha256_encryption(original_value)
+        if(r.hexists(redis_original_key, lookup_key)):
+            old_token = r.hget(redis_original_key, lookup_key)
+            r.hdel(redis_token_key, old_token)
+
+        token = generate_random_string(original_value)
+        encrypted_original = encrypt(original_value, cipher)
+        r.hset(redis_token_key, mapping={token : encrypted_original})
+        r.hset(redis_original_key, mapping={lookup_key : token})
+        ans[k] = token
+
+    return TokenizationResponse(id=req.id, data=ans)
+
+@app.post("/detokenize-redis")
+async def detokenize_redis(
+    req: Request,
+    cipher: Fernet = Depends(get_cipher),
+    r: redis.Redis = Depends(get_redis_client)
+) -> DetokenizationResponse:
+
+    redis_token_key = f"vault:token:{req.id}"
+    redis_original_key = f"vault:original:{req.id}"
+
+    if not r.exists(redis_token_key) or not r.exists(redis_original_key):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="given data was not tokenized")
+
+    ans = {}
+    for k, token in req.data.items():
+        encrypted_value = r.hget(redis_token_key, token)
+        if encrypted_value:
+            ans[k] = {
+                "found": True,
+                "value": decrypt(encrypted_value, cipher)
+            }
+        else:
+            ans[k] = {
+                "found": False,
+                "value": ""
+            }
+
+    return DetokenizationResponse(id=req.id, data=ans)
+    
+
 @app.post("/tokenize", status_code=status.HTTP_201_CREATED)
-def tokenize(request: Request) -> TokenizationResponse:
+async def tokenize(request: Request) -> TokenizationResponse:
 
     if request.id not in vault:
         vault[request.id] = ({}, {})
